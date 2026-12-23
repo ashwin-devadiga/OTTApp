@@ -29,6 +29,20 @@ iOS host: `app/iosApp` (Xcode); shared framework produced from `:app:shared`.
 
 ---
 
+## Convention plugins (`build-logic`)
+
+Included build: `build-logic` (see `settings.gradle.kts` `pluginManagement.includeBuild`).
+
+| Plugin id | Alias | Applies |
+|-----------|-------|---------|
+| `ottapp.kmp.library` | `libs.plugins.ottapp.kmp.library` | Kotlin Multiplatform + Android KMP library; shared targets/SDK/`commonTest` |
+| `ottapp.compose.multiplatform` | `libs.plugins.ottapp.compose.multiplatform` | Compose Multiplatform + Compose compiler |
+| `ottapp.android.application` | `libs.plugins.ottapp.android.application` | Android application + Compose compiler + SDK/Java 11 |
+
+Desktop, web, and `:server` stay on explicit plugins for now.
+
+---
+
 ## Kotlin Multiplatform targets
 
 `:app:shared` and `:core` typically expose:
