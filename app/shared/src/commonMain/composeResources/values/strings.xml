@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="splash_brand_name">OTT</string>
+    <string name="splash_brand_suffix">APP</string>
+    <string name="splash_tagline">Movies and series, one place</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.example.ottapp.app.di
 
 import com.example.ottapp.core.common.di.coreModule
+import com.example.ottapp.feature.splash.splashPresentationModule
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.dsl.KoinAppDeclaration
@@ -11,7 +12,10 @@ fun initKoin(
 ) {
     startKoin {
         appDeclaration()
-        modules(coreModule)
+        modules(
+            coreModule,
+            splashPresentationModule,
+        )
         modules(platformModules)
     }
 }
