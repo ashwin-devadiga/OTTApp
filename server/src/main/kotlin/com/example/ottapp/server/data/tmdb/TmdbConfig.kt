@@ -1,16 +1,46 @@
 package com.example.ottapp.server.data.tmdb
 
+import io.ktor.server.application.Application
+
 data class TmdbConfig(
-    val apiKey: String,
-    val baseUrl: String = DEFAULT_BASE_URL,
+    val baseUrl: String,
+    /**
+     * TMDB v4 auth token (`Authorization: Bearer <token>`).
+     * Loaded from application.conf the same way as CMPDemo.
+     */
+    val bearerToken: String,
+    val apiKey: String = "",
 ) {
-    val isConfigured: Boolean get() = apiKey.isNotBlank()
+    val isConfigured: Boolean
+        get() = bearerToken.isNotBlank() || apiKey.isNotBlank()
+}
 
-    companion object {
-        private const val DEFAULT_BASE_URL = "https://api.themoviedb.org/3"
-        private const val ENV_API_KEY = "TMDB_API_KEY"
+private const val DEFAULT_BASE_URL = "https://api.themoviedb.org/3"
 
-        fun fromEnvironment(): TmdbConfig =
-            TmdbConfig(apiKey = System.getenv(ENV_API_KEY).orEmpty().trim())
-    }
+/**
+ * Same idea as CMPDemo `loadTMDbConfig`: read `tmdb.*` from Ktor config.
+ * Uses property paths so `testApplication` (empty MapApplicationConfig) does not crash.
+ */
+fun Application.loadTmdbConfig(): TmdbConfig {
+    val root = environment.config
+
+    val baseUrl = root.propertyOrNull("tmdb.baseUrl")?.getString()
+        ?.takeIf { it.isNotBlank() }
+        ?: DEFAULT_BASE_URL
+
+    val bearerToken = root.propertyOrNull("tmdb.bearerToken")?.getString().orEmpty().trim()
+        .ifBlank { System.getenv("TMDB_BEARER_TOKEN").orEmpty().trim() }
+        .ifBlank { System.getenv("TMDB_API_KEY").orEmpty().trim() }
+
+    val apiKey = root.propertyOrNull("tmdb.apiKey")?.getString().orEmpty().trim()
+        .ifBlank { System.getenv("TMDB_API_KEY").orEmpty().trim() }
+        .let { key ->
+            if (key.isNotBlank() && key == bearerToken && bearerToken.startsWith("eyJ")) "" else key
+        }
+
+    return TmdbConfig(
+        baseUrl = baseUrl,
+        bearerToken = bearerToken,
+        apiKey = apiKey,
+    )
 }

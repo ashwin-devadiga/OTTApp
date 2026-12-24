@@ -32,8 +32,11 @@ class TmdbClient(
         }.body()
 
     private fun io.ktor.client.request.HttpRequestBuilder.authorize() {
-        // Prefer v4 read token as Bearer; also send v3 api_key for keys that only work as query.
-        header(HttpHeaders.Authorization, "Bearer ${config.apiKey}")
-        parameter("api_key", config.apiKey)
+        if (config.bearerToken.isNotBlank()) {
+            header(HttpHeaders.Authorization, "Bearer ${config.bearerToken}")
+        }
+        if (config.apiKey.isNotBlank()) {
+            parameter("api_key", config.apiKey)
+        }
     }
 }

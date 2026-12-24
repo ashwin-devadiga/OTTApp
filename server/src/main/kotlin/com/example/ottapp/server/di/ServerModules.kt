@@ -11,8 +11,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.koin.dsl.module
 
-val serverModule = module {
-    single { TmdbConfig.fromEnvironment() }
+fun serverModule(tmdbConfig: TmdbConfig) = module {
+    single { tmdbConfig }
     single {
         HttpClient(CIO) {
             install(ContentNegotiation) {

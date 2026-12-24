@@ -1,5 +1,6 @@
 package com.example.ottapp.server
 
+import com.example.ottapp.server.data.tmdb.loadTmdbConfig
 import com.example.ottapp.server.di.serverModule
 import com.example.ottapp.server.feature.home.ApiErrorResponse
 import com.example.ottapp.server.feature.home.homeRoute
@@ -9,8 +10,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
-import io.ktor.server.engine.embeddedServer
-import io.ktor.server.netty.Netty
+import io.ktor.server.netty.EngineMain
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.plugins.statuspages.StatusPages
@@ -22,15 +22,15 @@ import kotlinx.serialization.json.Json
 import org.koin.ktor.plugin.Koin
 import org.koin.logger.slf4jLogger
 
-fun main() {
-    embeddedServer(Netty, port = SERVER_PORT, host = SERVER_HOST, module = Application::module)
-        .start(wait = true)
+fun main(args: Array<String>) {
+    EngineMain.main(args)
 }
 
 fun Application.module() {
+    val tmdbConfig = loadTmdbConfig()
     install(Koin) {
         slf4jLogger()
-        modules(serverModule)
+        modules(serverModule(tmdbConfig))
     }
     install(ContentNegotiation) {
         json(
@@ -67,6 +67,3 @@ fun Application.module() {
         homeRoute()
     }
 }
-
-private const val SERVER_PORT = 8080
-private const val SERVER_HOST = "0.0.0.0"

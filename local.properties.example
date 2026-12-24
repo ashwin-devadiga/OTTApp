@@ -1,0 +1,6 @@
+# Copy to local.properties (gitignored) at the repo root.
+# Used by :server when env vars are missing (Gradle daemon / IDE).
+
+TMDB_BEARER_TOKEN=your_tmdb_v4_read_access_token_here
+# Optional v3 key:
+# TMDB_API_KEY=your_tmdb_v3_api_key_here

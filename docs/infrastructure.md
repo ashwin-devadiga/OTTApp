@@ -128,6 +128,9 @@ Driven by `WindowSizeClass`, not by copying entire nav graphs per platform.
 - Does **not** depend on `:core`. Client talks only to server JSON contracts.
 - `GET /health` — liveness text.
 - `GET /v1/home` — aggregates TMDB trending/popular into `hero`, `movies`, `series` with absolute image URLs.
-- Set `TMDB_API_KEY` in the environment (v4 read token preferred as Bearer). Missing key or TMDB failure → `502` + `{ code, message }`.
+- Starts via Ktor `EngineMain` (same as CMPDemo) so `application.conf` is loaded from resources.
+- TMDB block in `server/src/main/resources/application.conf`: `baseUrl`, `bearerToken` (v4 → `Authorization: Bearer`), optional `apiKey`.
+- Load helper: `Application.loadTmdbConfig()` reads `environment.config.config("tmdb")`.
+- For production, prefer `TMDB_BEARER_TOKEN` env and remove hardcoded tokens from conf. Missing credentials or TMDB failure → `502` + `{ code, message }`.
 - CORS enabled for local web hosts. Default bind: `0.0.0.0:8080`.
 - Client and server may evolve a shared contract module later — not required for v1.

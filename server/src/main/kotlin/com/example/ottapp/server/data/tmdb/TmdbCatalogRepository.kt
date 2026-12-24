@@ -15,7 +15,7 @@ class TmdbCatalogRepository(
         if (!config.isConfigured) {
             throw TmdbException(
                 code = ERROR_MISSING_KEY,
-                message = "TMDB_API_KEY is not set",
+                message = "TMDB_BEARER_TOKEN (or TMDB_API_KEY) is not set",
             )
         }
 

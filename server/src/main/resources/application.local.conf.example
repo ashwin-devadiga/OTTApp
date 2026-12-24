@@ -1,0 +1,4 @@
+tmdb {
+    # Copy to application.local.conf (gitignored) and paste your TMDB v4 read token.
+    bearerToken = "your_tmdb_v4_read_access_token_here"
+}
