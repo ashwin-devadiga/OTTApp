@@ -124,6 +124,10 @@ Driven by `WindowSizeClass`, not by copying entire nav graphs per platform.
 
 ## Server (`:server`)
 
-- Ktor server is a separate JVM app.
-- Share only explicit API contracts / DTOs if needed — do not treat `:core` UI or presentation as server code.
-- Client and server may evolve separate modules for OpenAPI / shared models later.
+- Ktor server is a separate JVM app (no Compose MVI). Layers: Route → Use case → Repository → TmdbClient.
+- Does **not** depend on `:core`. Client talks only to server JSON contracts.
+- `GET /health` — liveness text.
+- `GET /v1/home` — aggregates TMDB trending/popular into `hero`, `movies`, `series` with absolute image URLs.
+- Set `TMDB_API_KEY` in the environment (v4 read token preferred as Bearer). Missing key or TMDB failure → `502` + `{ code, message }`.
+- CORS enabled for local web hosts. Default bind: `0.0.0.0:8080`.
+- Client and server may evolve a shared contract module later — not required for v1.

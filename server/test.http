@@ -1,0 +1,8 @@
+@baseUrl = http://127.0.0.1:8080
+
+### Health
+GET {{baseUrl}}/health
+
+### Home catalog
+GET {{baseUrl}}/v1/home
+Accept: application/json
