@@ -37,4 +37,4 @@ Never use `--no-verify`. Never lower coverage thresholds to pass.
 
 ## Prompt hint for feature work
 
-> Implement feature X per AGENTS.md + docs/patterns.md. Put logic in commonMain. Follow MVI (pure reduce, Handler returns Outcome, Effect for navigation). Add unit tests for Reducer + UseCase. Touch platform source sets only if expect/actual is required; update docs/platforms.md if you add a new platform API.
+> Implement feature X per AGENTS.md + docs/patterns.md. Put logic in commonMain. Follow MVI (pure reduce, Handler returns Result, Effect for navigation). Add unit tests for Reducer + UseCase. Touch platform source sets only if expect/actual is required; update docs/platforms.md if you add a new platform API.

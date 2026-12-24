@@ -34,6 +34,14 @@ Business rules, reducers, use cases, and domain models must not live in platform
 
 When adding a new expect API, document it in this file (name + why + platforms covered).
 
+### Current expect / actual surfaces
+
+| API | Why | Platforms |
+|-----|-----|-----------|
+| `ApiConfig.baseUrl` | Per-target local `:server` URL (emulator uses `10.0.2.2`) | android, ios, jvm, js, wasmJs |
+| `platformHttpEngine()` | Ktor engine factory per target | android (OkHttp), ios (Darwin), jvm (CIO), js / wasmJs (Js) |
+| `AppDispatchers` | IO / Default / Main where `Dispatchers.IO` is unavailable (e.g. Wasm) | android, ios, jvm, js, wasmJs |
+
 ---
 
 ## Hosts (thin only)
@@ -94,7 +102,7 @@ Hosts must not call repositories or contain screen business logic.
 ## Permissions & device APIs
 
 - Expose a small domain-facing interface (e.g. `PermissionGateway`).
-- Implement actuals per platform; degrade gracefully on Desktop/Web (unsupported → explicit Outcome).
+- Implement actuals per platform; degrade gracefully on Desktop/Web (unsupported → explicit Result).
 
 ---
 

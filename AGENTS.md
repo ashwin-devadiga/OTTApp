@@ -33,7 +33,7 @@ UI (Compose) → ViewModel → reduce(state, action) → State (StateFlow)
                    │                                    ↑
                    └→ Handlers → Use Cases (domain) → Repositories (data)
                          │
-                         └→ Outcome / result Actions applied by ViewModel
+                         └→ Result Actions applied by ViewModel
 ```
 
 - **Domain** is pure Kotlin in `commonMain` — zero Android/iOS/JS/Browser APIs.
@@ -156,7 +156,7 @@ Details: [docs/quality-and-testing.md](docs/quality-and-testing.md).
 | Android / UIKit / Browser APIs in domain `commonMain` | Pure Kotlin; platform via expect/actual or data engines |
 | Hilt in shared modules | Koin Multiplatform |
 | Call Ktor / DB from ViewModel or Composable | Handler → Use Case → Repository |
-| Handler mutates reducer / StateFlow | Handler returns `Outcome`; ViewModel reduces |
+| Handler mutates reducer / StateFlow | Handler returns `Result`; ViewModel reduces |
 | Sticky navigation flags in State | One-shot `Effect` |
 | `SharedPreferences` | DataStore (KMP) or multiplatform-settings |
 | Hardcoded colors / dimensions / user strings | Tokens + compose resources |

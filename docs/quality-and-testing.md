@@ -32,7 +32,7 @@ Compose UI tests: use Compose Multiplatform / Android instrumentation where supp
 |-------|--------|
 | Reducer | Each action → expected state (incl. error / empty / loading) |
 | Use Case | Success, failure, boundaries |
-| Handler | Maps repository results to `Outcome` / result actions (no state mutation) |
+| Handler | Maps repository results to `Result` / result actions (no state mutation) |
 | ViewModel | Action routing, effect emission, state updates (Turbine) |
 | Repository impl | Mapping + error mapping (with fakes) |
 

@@ -38,14 +38,14 @@ class GetCatalogUseCase(
 
 ---
 
-## Domain Outcome
+## Domain Result
 
 Prefer an explicit result type so Handlers do not leak raw exceptions into UI mapping ad hoc:
 
 ```kotlin
-sealed interface Outcome<out T> {
-    data class Ok<T>(val value: T) : Outcome<T>
-    data class Err(val error: AppError) : Outcome<Nothing>
+sealed interface Result<out T> {
+    data class Success<T>(val value: T) : Result<T>
+    data class Error(val error: AppError) : Result<Nothing>
 }
 
 sealed interface AppError {
@@ -68,7 +68,18 @@ fun interface CatalogRepository {
 }
 ```
 
-Implementations live in data and map DTOs → domain models.
+Implementations live in data and map DTOs → domain models via dedicated mappers:
+
+```kotlin
+fun interface Mapper<in From, out To> {
+    fun map(from: From): To
+}
+
+class TitleMapper : Mapper<TitleDto, Title?> { ... }
+class HomeCatalogMapper(private val titleMapper: TitleMapper) : Mapper<HomeResponseDto, HomeCatalog> { ... }
+```
+
+Repositories call mappers; they do not embed large mapping logic.
 
 ---
 
@@ -145,11 +156,11 @@ Rules:
 class HomeCatalogHandler(
     private val refreshCatalogUseCase: RefreshCatalogUseCase,
 ) {
-    suspend fun refresh(): Outcome<Unit> = refreshCatalogUseCase()
+    suspend fun refresh(): Result<Unit> = refreshCatalogUseCase()
 }
 ```
 
-Handlers **return** `Outcome` / data. They must **not** receive a reducer or mutate state.
+Handlers **return** `Result` / data. They must **not** receive a reducer or mutate state.
 
 ### ViewModel
 
@@ -181,8 +192,8 @@ class HomeViewModel(
                 dispatch(action)
                 viewModelScope.launch {
                     when (val result = catalogHandler.refresh()) {
-                        is Outcome.Ok -> Unit // Flow collection updates list
-                        is Outcome.Err -> dispatch(HomeAction.LoadFailed(result.error))
+                        is Result.Success -> Unit // Flow collection updates list
+                        is Result.Error -> dispatch(HomeAction.LoadFailed(result.error))
                     }
                 }
             }

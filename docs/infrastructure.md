@@ -19,7 +19,7 @@
 ### Rules
 
 - All network calls go through **Use Cases → Repositories** — never call Ktor from ViewModel or Composable.
-- Data layer maps failures to domain `AppError` / `Outcome`.
+- Data layer maps failures to domain `AppError` / `Result`.
 - Timeouts, base URL, and auth headers configured in one factory / Koin module.
 - Optional: **Ktorfit** for type-safe API interfaces when endpoint count grows.
 

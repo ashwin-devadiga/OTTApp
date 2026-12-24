@@ -19,7 +19,7 @@ ViewModel ──► reduce(state, action) ──► StateFlow<State>
   │                                      │ result Actions
   └─► Handler ──► UseCase ──► Repository (data)
          │
-         └─► Outcome / result (no direct State mutation)
+         └─► Result (no direct State mutation)
 ```
 
 Also emit **Effect** (navigate, snackbar, share) via `SharedFlow` / `Channel` — consumed once by the UI.
@@ -29,7 +29,7 @@ Also emit **Effect** (navigate, snackbar, share) via `SharedFlow` / `Channel` �
 | **UI** | Renders state; forwards actions; collects effects once |
 | **ViewModel** | Owns `StateFlow`; routes pure actions to `reduce`; routes side effects to Handlers; applies result actions; emits Effects |
 | **Reducer** | Pure `fun reduce(state: S, action: A): S` — no IO, no Flow ownership |
-| **Handler** | Suspend IO / analytics; returns `Outcome` or result data |
+| **Handler** | Suspend IO / analytics; returns `Result` or result data |
 | **Use Case** | One domain operation |
 | **Repository** | Interface in domain; impl in data |
 
@@ -76,7 +76,7 @@ Where product needs catalogs / continue-watching:
 
 - **UI (`app:shared` Compose)** — screens, navigation host, resources.
 - **Presentation** — ViewModel, State, Action, Effect, reduce, Handlers.
-- **Domain** — use cases, repository interfaces, models, `Outcome` types.
+- **Domain** — use cases, repository interfaces, models, `Result` types.
 - **Data** — repository impls, Ktor, SQLDelight, DataStore, DTO mappers. DTOs do not leak into domain or UI.
 
 ---
