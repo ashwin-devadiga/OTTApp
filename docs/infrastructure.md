@@ -133,4 +133,5 @@ Driven by `WindowSizeClass`, not by copying entire nav graphs per platform.
 - Load helper: `Application.loadTmdbConfig()` reads `environment.config.config("tmdb")`.
 - For production, prefer `TMDB_BEARER_TOKEN` env and remove hardcoded tokens from conf. Missing credentials or TMDB failure → `502` + `{ code, message }`.
 - CORS enabled for local web hosts. Default bind: `0.0.0.0:8080`.
+- Web webpack UI runs on **8081** (`:app:webApp`); browser calls API at `http://localhost:8080` (CORS). Do not proxy `/v1` through webpack.
 - Client and server may evolve a shared contract module later — not required for v1.

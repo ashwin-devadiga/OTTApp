@@ -2,11 +2,6 @@
 
 ### Health
 GET {{baseUrl}}/health
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJrdG9yLW90dC1hcHAiLCJpc3MiOiJrdG9yLW90dC1zZXJ2ZXIiLCJ1c2VySWQiOiI3ZjhiYjIxMC04MWIyLTQ4OWMtODJmYi1lNDYxMmI1NzYxNzQiLCJleHAiOjE3NzU2NDE2MDV9.BrmvwZE1bT7jxhlRSCLF2o8nDvTcih5fsMts6Lo2m-8
-Accept: application/json
 
 ### Home catalog (requires TMDB_BEARER_TOKEN or TMDB_API_KEY)
 GET {{baseUrl}}/v1/home
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJrdG9yLW90dC1hcHAiLCJpc3MiOiJrdG9yLW90dC1zZXJ2ZXIiLCJ1c2VySWQiOiI3ZjhiYjIxMC04MWIyLTQ4OWMtODJmYi1lNDYxMmI1NzYxNzQiLCJleHAiOjE3NzU2NDE2MDV9.BrmvwZE1bT7jxhlRSCLF2o8nDvTcih5fsMts6Lo2m-8
-Accept: application/json
-

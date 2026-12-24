@@ -12,7 +12,6 @@ import io.ktor.client.request.accept
 import io.ktor.client.request.get
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import kotlinx.serialization.json.Json
 
 class OttApiClient(
@@ -27,8 +26,8 @@ class OttApiClient(
     suspend fun getHome(): Result<HomeResponseDto> =
         try {
             val response = httpClient.get("$baseUrl$HOME_PATH") {
+                // Avoid Content-Type on GET — it forces a CORS preflight in browsers.
                 accept(ContentType.Application.Json)
-                contentType(ContentType.Application.Json)
             }
             when (response.status) {
                 HttpStatusCode.OK -> Result.Success(response.body<HomeResponseDto>())
@@ -50,7 +49,8 @@ class OttApiClient(
             Result.Error(AppError.Network)
         } catch (_: ServerResponseException) {
             Result.Error(AppError.Network)
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
+            // Wasm/JS often surfaces fetch failures as Error (not Exception).
             Result.Error(AppError.Network)
         }
 

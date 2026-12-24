@@ -39,6 +39,7 @@ When adding a new expect API, document it in this file (name + why + platforms c
 | API | Why | Platforms |
 |-----|-----|-----------|
 | `ApiConfig.baseUrl` | Per-target local `:server` URL (emulator uses `10.0.2.2`) | android, ios, jvm, js, wasmJs |
+| Web webpack port `8081` | Web-only: keeps UI off `:server` on `8080` | js / wasmJs browser run |
 | `platformHttpEngine()` | Ktor engine factory per target | android (OkHttp), ios (Darwin), jvm (CIO), js / wasmJs (Js) |
 | `AppDispatchers` | IO / Default / Main where `Dispatchers.IO` is unavailable (e.g. Wasm) | android, ios, jvm, js, wasmJs |
 

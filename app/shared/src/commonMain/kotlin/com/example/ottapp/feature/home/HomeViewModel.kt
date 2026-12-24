@@ -1,0 +1,62 @@
+package com.example.ottapp.feature.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.ottapp.core.domain.Result
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class HomeViewModel(
+    private val reducer: HomeReducer,
+    private val catalogHandler: HomeCatalogHandler,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(HomeState())
+    val state: StateFlow<HomeState> = _state.asStateFlow()
+
+    private val _effects = Channel<HomeEffect>(Channel.BUFFERED)
+    val effects: Flow<HomeEffect> = _effects.receiveAsFlow()
+
+    init {
+        onAction(HomeAction.Load)
+    }
+
+    fun onAction(action: HomeAction) {
+        when (action) {
+            HomeAction.Load,
+            HomeAction.Retry,
+            -> {
+                dispatch(action)
+                viewModelScope.launch {
+                    when (val result = catalogHandler.load()) {
+                        is Result.Success -> dispatch(HomeAction.CatalogLoaded(result.value))
+                        is Result.Error -> dispatch(HomeAction.LoadFailed(result.error))
+                    }
+                }
+            }
+
+            is HomeAction.TitleClicked -> viewModelScope.launch {
+                _effects.send(
+                    HomeEffect.OpenTitle(
+                        id = action.id,
+                        mediaType = action.mediaType,
+                    ),
+                )
+            }
+
+            is HomeAction.CatalogLoaded,
+            is HomeAction.LoadFailed,
+            -> dispatch(action)
+        }
+    }
+
+    private fun dispatch(action: HomeAction) {
+        _state.update { reducer.reduce(it, action) }
+    }
+}

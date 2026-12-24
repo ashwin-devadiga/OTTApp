@@ -2,17 +2,18 @@ package com.example.ottapp.feature.splash
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.ottapp.designsystem.token.OttColors
 
 /**
- * Splash-only palette until a shared design-system module exists.
+ * Splash organism accents. Shared atoms come from [OttColors].
  */
 internal object SplashPalette {
     val CanvasTop = Color(0xFF07080A)
     val CanvasMid = Color(0xFF12161C)
     val CanvasBottom = Color(0xFF1A1410)
-    val Accent = Color(0xFFD4A05A)
-    val BrandPrimary = Color(0xFFF4F0E8)
-    val BrandMuted = Color(0xFFB8B2A6)
+    val Accent = OttColors.Accent
+    val BrandPrimary = OttColors.OnBackground
+    val BrandMuted = OttColors.OnSurfaceMuted
     val ProgressTrack = Color(0x33F4F0E8)
 }
 

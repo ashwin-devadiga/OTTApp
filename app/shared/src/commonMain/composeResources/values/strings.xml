@@ -3,4 +3,12 @@
     <string name="splash_brand_name">OTT</string>
     <string name="splash_brand_suffix">APP</string>
     <string name="splash_tagline">Movies and series, one place</string>
+
+    <string name="home_rail_movies">Movies</string>
+    <string name="home_rail_series">Series</string>
+    <string name="home_retry">Retry</string>
+    <string name="home_error_network">Could not reach the catalog. Check that the server is running.</string>
+    <string name="home_error_generic">Something went wrong loading Home.</string>
+    <string name="home_tmdb_attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+    <string name="home_poster_cd">Poster for %1$s</string>
 </resources>
