@@ -11,4 +11,13 @@
     <string name="home_error_generic">Something went wrong loading Home.</string>
     <string name="home_tmdb_attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
     <string name="home_poster_cd">Poster for %1$s</string>
+
+    <string name="detail_back">Back</string>
+    <string name="detail_retry">Retry</string>
+    <string name="detail_error_network">Could not load this title. Check that the server is running.</string>
+    <string name="detail_error_generic">Something went wrong loading this title.</string>
+    <string name="detail_media_movie">Movie</string>
+    <string name="detail_media_series">Series</string>
+    <string name="detail_backdrop_cd">Backdrop for %1$s</string>
+    <string name="detail_poster_cd">Poster for %1$s</string>
 </resources>
