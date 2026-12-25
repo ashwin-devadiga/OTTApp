@@ -18,6 +18,13 @@ class TitleDetailMapper : Mapper<TitleDetailDto, TitleDetail?> {
             name = from.name,
             overview = from.overview,
             tagline = from.tagline,
+            releaseYear = from.releaseYear,
+            runtimeMinutes = from.runtimeMinutes,
+            voteAverage = from.voteAverage,
+            genres = from.genres,
+            status = from.status,
+            numberOfSeasons = from.numberOfSeasons,
+            numberOfEpisodes = from.numberOfEpisodes,
             posterUrl = from.posterUrl,
             backdropUrl = from.backdropUrl,
         )

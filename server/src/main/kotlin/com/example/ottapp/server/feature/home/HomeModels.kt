@@ -34,6 +34,13 @@ data class TitleDetailDto(
     val name: String,
     val overview: String,
     val tagline: String = "",
+    val releaseYear: String = "",
+    val runtimeMinutes: Int? = null,
+    val voteAverage: Double = 0.0,
+    val genres: List<String> = emptyList(),
+    val status: String = "",
+    val numberOfSeasons: Int? = null,
+    val numberOfEpisodes: Int? = null,
     val posterUrl: String?,
     val backdropUrl: String?,
 )

@@ -134,15 +134,36 @@ class TmdbCatalogRepository(
             else -> title ?: name
         }.orEmpty()
 
+        val date = when (mediaType) {
+            MediaTypeDto.MOVIE -> releaseDate
+            else -> firstAirDate
+        }
+        val runtime = when (mediaType) {
+            MediaTypeDto.MOVIE -> runtime?.takeIf { it > 0 }
+            else -> episodeRunTime.firstOrNull()?.takeIf { it > 0 }
+        }
+
         return TitleDetailDto(
             id = id,
             mediaType = mediaType,
             name = displayName,
             overview = overview.orEmpty(),
             tagline = tagline.orEmpty(),
+            releaseYear = date.toYear(),
+            runtimeMinutes = runtime,
+            voteAverage = voteAverage,
+            genres = genres.map { it.name }.filter { it.isNotBlank() },
+            status = status.orEmpty(),
+            numberOfSeasons = numberOfSeasons?.takeIf { mediaType == MediaTypeDto.SERIES },
+            numberOfEpisodes = numberOfEpisodes?.takeIf { mediaType == MediaTypeDto.SERIES },
             posterUrl = posterPath.toAbsoluteUrl(imageBaseUrl, POSTER_SIZE),
             backdropUrl = backdropPath.toAbsoluteUrl(imageBaseUrl, BACKDROP_SIZE),
         )
+    }
+
+    private fun String?.toYear(): String {
+        val value = this?.takeIf { it.length >= 4 } ?: return ""
+        return value.take(4).takeIf { it.all(Char::isDigit) }.orEmpty()
     }
 
     private fun String?.toAbsoluteUrl(imageBaseUrl: String, size: String): String? {

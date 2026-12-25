@@ -6,6 +6,13 @@ data class TitleDetail(
     val name: String,
     val overview: String,
     val tagline: String,
+    val releaseYear: String,
+    val runtimeMinutes: Int?,
+    val voteAverage: Double,
+    val genres: List<String>,
+    val status: String,
+    val numberOfSeasons: Int?,
+    val numberOfEpisodes: Int?,
     val posterUrl: String?,
     val backdropUrl: String?,
 )
