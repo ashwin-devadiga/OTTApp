@@ -2,6 +2,8 @@ package com.example.ottapp.server.data.tmdb
 
 import com.example.ottapp.server.feature.home.HomeResponse
 import com.example.ottapp.server.feature.home.MediaTypeDto
+import com.example.ottapp.server.feature.home.RailDto
+import com.example.ottapp.server.feature.home.TitleDetailDto
 import com.example.ottapp.server.feature.home.TitleDto
 
 class TmdbCatalogRepository(
@@ -11,32 +13,41 @@ class TmdbCatalogRepository(
     @Volatile
     private var imageBaseUrl: String? = null
 
-    suspend fun getHomeCatalog(): HomeResponse {
-        if (!config.isConfigured) {
-            throw TmdbException(
-                code = ERROR_MISSING_KEY,
-                message = "TMDB_BEARER_TOKEN (or TMDB_API_KEY) is not set",
-            )
-        }
+    suspend fun getHomeCatalog(page: Int): HomeResponse {
+        requireConfigured()
+        require(page >= 1) { "page must be >= 1" }
 
         return try {
-            val baseUrl = imageBaseUrl ?: tmdbClient.getConfiguration().images.secureBaseUrl.also {
-                imageBaseUrl = it
+            val baseUrl = ensureImageBaseUrl()
+            val totalPages = (RAIL_DEFS.size + RAILS_PER_PAGE - 1) / RAILS_PER_PAGE
+            val start = (page - 1) * RAILS_PER_PAGE
+            val defs = RAIL_DEFS.drop(start).take(RAILS_PER_PAGE)
+
+            var hero: TitleDto? = null
+            val rails = defs.map { def ->
+                val items = def.fetch(tmdbClient).results.mapNotNull { item ->
+                    item.toTitle(baseUrl, forceType = def.forceType)
+                }
+                if (def.id == RAIL_TRENDING && page == 1) {
+                    hero = items.firstOrNull { !it.backdropUrl.isNullOrBlank() }
+                        ?: items.firstOrNull()
+                }
+                RailDto(
+                    id = def.id,
+                    title = def.title,
+                    items = items,
+                )
             }
-            val trending = tmdbClient.getTrendingAllDay().results
-            val movies = tmdbClient.getPopularMovies().results.mapNotNull { it.toTitle(baseUrl, forceType = MediaTypeDto.MOVIE) }
-            val series = tmdbClient.getPopularTv().results.mapNotNull { it.toTitle(baseUrl, forceType = MediaTypeDto.SERIES) }
-            val hero = trending
-                .asSequence()
-                .mapNotNull { it.toTitle(baseUrl) }
-                .firstOrNull { !it.backdropUrl.isNullOrBlank() }
 
             HomeResponse(
-                hero = hero,
-                movies = movies,
-                series = series,
+                hero = if (page == 1) hero else null,
+                rails = rails,
+                page = page,
+                totalPages = totalPages,
             )
         } catch (error: TmdbException) {
+            throw error
+        } catch (error: IllegalArgumentException) {
             throw error
         } catch (error: Exception) {
             throw TmdbException(
@@ -46,6 +57,47 @@ class TmdbCatalogRepository(
             )
         }
     }
+
+    suspend fun getTitleDetail(mediaType: String, id: Int): TitleDetailDto {
+        requireConfigured()
+        val normalized = mediaType.uppercase()
+        require(normalized == MediaTypeDto.MOVIE || normalized == MediaTypeDto.SERIES) {
+            "mediaType must be MOVIE or SERIES"
+        }
+
+        return try {
+            val baseUrl = ensureImageBaseUrl()
+            val detail = when (normalized) {
+                MediaTypeDto.MOVIE -> tmdbClient.getMovieDetail(id)
+                else -> tmdbClient.getTvDetail(id)
+            }
+            detail.toDetail(baseUrl, normalized)
+        } catch (error: TmdbException) {
+            throw error
+        } catch (error: IllegalArgumentException) {
+            throw error
+        } catch (error: Exception) {
+            throw TmdbException(
+                code = ERROR_UPSTREAM,
+                message = error.message ?: "Failed to load title from TMDB",
+                cause = error,
+            )
+        }
+    }
+
+    private fun requireConfigured() {
+        if (!config.isConfigured) {
+            throw TmdbException(
+                code = ERROR_MISSING_KEY,
+                message = "TMDB_BEARER_TOKEN (or TMDB_API_KEY) is not set",
+            )
+        }
+    }
+
+    private suspend fun ensureImageBaseUrl(): String =
+        imageBaseUrl ?: tmdbClient.getConfiguration().images.secureBaseUrl.also {
+            imageBaseUrl = it
+        }
 
     private fun TmdbMediaItem.toTitle(
         imageBaseUrl: String,
@@ -72,16 +124,57 @@ class TmdbCatalogRepository(
         )
     }
 
+    private fun TmdbTitleDetailResponse.toDetail(
+        imageBaseUrl: String,
+        mediaType: String,
+    ): TitleDetailDto {
+        val displayName = when (mediaType) {
+            MediaTypeDto.MOVIE -> title
+            MediaTypeDto.SERIES -> name
+            else -> title ?: name
+        }.orEmpty()
+
+        return TitleDetailDto(
+            id = id,
+            mediaType = mediaType,
+            name = displayName,
+            overview = overview.orEmpty(),
+            tagline = tagline.orEmpty(),
+            posterUrl = posterPath.toAbsoluteUrl(imageBaseUrl, POSTER_SIZE),
+            backdropUrl = backdropPath.toAbsoluteUrl(imageBaseUrl, BACKDROP_SIZE),
+        )
+    }
+
     private fun String?.toAbsoluteUrl(imageBaseUrl: String, size: String): String? {
         val path = this?.takeIf { it.isNotBlank() } ?: return null
         return "$imageBaseUrl$size$path"
     }
+
+    private data class RailDef(
+        val id: String,
+        val title: String,
+        val forceType: String?,
+        val fetch: suspend (TmdbClient) -> TmdbPagedResponse,
+    )
 
     private companion object {
         const val POSTER_SIZE = "w500"
         const val BACKDROP_SIZE = "w780"
         const val ERROR_MISSING_KEY = "TMDB_KEY_MISSING"
         const val ERROR_UPSTREAM = "TMDB_UPSTREAM_ERROR"
+        const val RAILS_PER_PAGE = 3
+        const val RAIL_TRENDING = "trending"
+
+        val RAIL_DEFS = listOf(
+            RailDef(RAIL_TRENDING, "Trending", null) { it.getTrendingAllDay() },
+            RailDef("popular_movies", "Popular movies", MediaTypeDto.MOVIE) { it.getPopularMovies() },
+            RailDef("popular_series", "Popular series", MediaTypeDto.SERIES) { it.getPopularTv() },
+            RailDef("top_rated_movies", "Top rated movies", MediaTypeDto.MOVIE) { it.getTopRatedMovies() },
+            RailDef("top_rated_series", "Top rated series", MediaTypeDto.SERIES) { it.getTopRatedTv() },
+            RailDef("now_playing", "Now playing", MediaTypeDto.MOVIE) { it.getNowPlayingMovies() },
+            RailDef("upcoming", "Upcoming movies", MediaTypeDto.MOVIE) { it.getUpcomingMovies() },
+            RailDef("on_the_air", "On the air", MediaTypeDto.SERIES) { it.getOnTheAirTv() },
+        )
     }
 }
 

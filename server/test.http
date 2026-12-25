@@ -1,7 +1,17 @@
 @baseUrl = http://127.0.0.1:8080
 
+
 ### Health
 GET {{baseUrl}}/health
 
-### Home catalog (requires TMDB_BEARER_TOKEN or TMDB_API_KEY)
-GET {{baseUrl}}/v1/home
+### Home page 1 (3 rails + hero)
+GET {{baseUrl}}/v1/home?page=1
+
+### Home page 2 (next rails)
+GET {{baseUrl}}/v1/home?page=2
+
+### Title detail (movie)
+GET {{baseUrl}}/v1/titles/MOVIE/550
+
+### Title detail (series)
+GET {{baseUrl}}/v1/titles/SERIES/1396

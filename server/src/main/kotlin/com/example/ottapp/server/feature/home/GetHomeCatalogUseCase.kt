@@ -5,5 +5,6 @@ import com.example.ottapp.server.data.tmdb.TmdbCatalogRepository
 class GetHomeCatalogUseCase(
     private val catalogRepository: TmdbCatalogRepository,
 ) {
-    suspend operator fun invoke(): HomeResponse = catalogRepository.getHomeCatalog()
+    suspend operator fun invoke(page: Int): HomeResponse =
+        catalogRepository.getHomeCatalog(page)
 }

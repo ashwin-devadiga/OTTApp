@@ -19,15 +19,58 @@ class TmdbClient(
     suspend fun getTrendingAllDay(): TmdbPagedResponse =
         httpClient.get("${config.baseUrl}/trending/all/day") {
             authorize()
+            parameter("page", 1)
         }.body()
 
     suspend fun getPopularMovies(): TmdbPagedResponse =
         httpClient.get("${config.baseUrl}/movie/popular") {
             authorize()
+            parameter("page", 1)
         }.body()
 
     suspend fun getPopularTv(): TmdbPagedResponse =
         httpClient.get("${config.baseUrl}/tv/popular") {
+            authorize()
+            parameter("page", 1)
+        }.body()
+
+    suspend fun getTopRatedMovies(): TmdbPagedResponse =
+        httpClient.get("${config.baseUrl}/movie/top_rated") {
+            authorize()
+            parameter("page", 1)
+        }.body()
+
+    suspend fun getTopRatedTv(): TmdbPagedResponse =
+        httpClient.get("${config.baseUrl}/tv/top_rated") {
+            authorize()
+            parameter("page", 1)
+        }.body()
+
+    suspend fun getNowPlayingMovies(): TmdbPagedResponse =
+        httpClient.get("${config.baseUrl}/movie/now_playing") {
+            authorize()
+            parameter("page", 1)
+        }.body()
+
+    suspend fun getUpcomingMovies(): TmdbPagedResponse =
+        httpClient.get("${config.baseUrl}/movie/upcoming") {
+            authorize()
+            parameter("page", 1)
+        }.body()
+
+    suspend fun getOnTheAirTv(): TmdbPagedResponse =
+        httpClient.get("${config.baseUrl}/tv/on_the_air") {
+            authorize()
+            parameter("page", 1)
+        }.body()
+
+    suspend fun getMovieDetail(id: Int): TmdbTitleDetailResponse =
+        httpClient.get("${config.baseUrl}/movie/$id") {
+            authorize()
+        }.body()
+
+    suspend fun getTvDetail(id: Int): TmdbTitleDetailResponse =
+        httpClient.get("${config.baseUrl}/tv/$id") {
             authorize()
         }.body()
 

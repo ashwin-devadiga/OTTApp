@@ -5,8 +5,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class HomeResponse(
     val hero: TitleDto?,
-    val movies: List<TitleDto>,
-    val series: List<TitleDto>,
+    val rails: List<RailDto>,
+    val page: Int,
+    val totalPages: Int,
+)
+
+@Serializable
+data class RailDto(
+    val id: String,
+    val title: String,
+    val items: List<TitleDto>,
 )
 
 @Serializable
@@ -15,6 +23,17 @@ data class TitleDto(
     val mediaType: String,
     val name: String,
     val overview: String,
+    val posterUrl: String?,
+    val backdropUrl: String?,
+)
+
+@Serializable
+data class TitleDetailDto(
+    val id: Int,
+    val mediaType: String,
+    val name: String,
+    val overview: String,
+    val tagline: String = "",
     val posterUrl: String?,
     val backdropUrl: String?,
 )
