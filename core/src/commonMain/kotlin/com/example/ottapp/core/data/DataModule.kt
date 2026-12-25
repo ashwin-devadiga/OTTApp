@@ -1,6 +1,7 @@
 package com.example.ottapp.core.data
 
-import com.example.ottapp.core.data.mapper.HomeCatalogMapper
+import com.example.ottapp.core.data.mapper.HomePageMapper
+import com.example.ottapp.core.data.mapper.TitleDetailMapper
 import com.example.ottapp.core.data.mapper.TitleMapper
 import com.example.ottapp.core.domain.CatalogRepository
 import io.ktor.client.HttpClient
@@ -34,12 +35,14 @@ val dataModule = module {
         }
     }
     factory { TitleMapper() }
-    factory { HomeCatalogMapper(titleMapper = get()) }
+    factory { HomePageMapper(titleMapper = get()) }
+    factory { TitleDetailMapper() }
     single { OttApiClient(httpClient = get()) }
     single<CatalogRepository> {
         CatalogRepositoryImpl(
             ottApiClient = get(),
-            homeCatalogMapper = get(),
+            homePageMapper = get(),
+            titleDetailMapper = get(),
         )
     }
 }

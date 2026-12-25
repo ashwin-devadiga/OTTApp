@@ -1,6 +1,7 @@
 package com.example.ottapp.core.common.di
 
-import com.example.ottapp.core.domain.GetHomeCatalogUseCase
+import com.example.ottapp.core.domain.GetHomePageUseCase
+import com.example.ottapp.core.domain.GetTitleDetailUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -10,5 +11,6 @@ val coreModule = module {
     single<CoroutineDispatcher>(named(DispatcherNames.DEFAULT)) { AppDispatchers.Default }
     single<CoroutineDispatcher>(named(DispatcherNames.MAIN)) { AppDispatchers.Main }
 
-    factory { GetHomeCatalogUseCase(catalogRepository = get()) }
+    factory { GetHomePageUseCase(catalogRepository = get()) }
+    factory { GetTitleDetailUseCase(catalogRepository = get()) }
 }
