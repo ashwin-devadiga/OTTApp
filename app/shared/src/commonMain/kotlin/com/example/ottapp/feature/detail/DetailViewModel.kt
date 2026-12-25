@@ -39,8 +39,17 @@ class DetailViewModel(
             DetailAction.Retry,
             -> load(action)
 
-            DetailAction.BackClicked -> viewModelScope.launch {
-                _effects.send(DetailEffect.NavigateBack)
+            DetailAction.BackClicked -> {
+                _effects.trySend(DetailEffect.NavigateBack)
+            }
+
+            is DetailAction.RelatedTitleClicked -> {
+                _effects.trySend(
+                    DetailEffect.OpenTitle(
+                        id = action.id,
+                        mediaType = action.mediaType,
+                    ),
+                )
             }
 
             is DetailAction.Loaded,

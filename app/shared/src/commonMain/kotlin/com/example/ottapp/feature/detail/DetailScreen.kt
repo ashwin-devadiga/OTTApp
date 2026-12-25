@@ -13,16 +13,19 @@ fun DetailScreen(
     mediaType: MediaType,
     titleId: Int,
     onBack: () -> Unit,
+    onOpenTitle: (id: Int, mediaType: MediaType) -> Unit,
     viewModel: DetailViewModel = koinViewModel(
+        key = "${mediaType.name}-$titleId",
         parameters = { parametersOf(mediaType, titleId) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(viewModel) {
+    LaunchedEffect(viewModel, onOpenTitle) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 DetailEffect.NavigateBack -> onBack()
+                is DetailEffect.OpenTitle -> onOpenTitle(effect.id, effect.mediaType)
             }
         }
     }
@@ -30,5 +33,6 @@ fun DetailScreen(
     DetailContent(
         state = state,
         onAction = viewModel::onAction,
+        onBack = onBack,
     )
 }

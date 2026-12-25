@@ -15,7 +15,9 @@ object OttDimens {
     val MinTouchTarget = 48.dp
 
     val HeroHeight = 280.dp
+    val DetailHeroHeight = 340.dp
     val PosterWidth = 118.dp
     val PosterHeight = 177.dp
     val PosterCorner = 6.dp
+    val MetaChipCorner = 4.dp
 }

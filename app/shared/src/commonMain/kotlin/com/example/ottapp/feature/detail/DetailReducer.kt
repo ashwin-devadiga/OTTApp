@@ -19,6 +19,8 @@ class DetailReducer : Reducer<DetailState, DetailAction> {
             error = action.error,
         )
 
-        DetailAction.BackClicked -> state
+        DetailAction.BackClicked,
+        is DetailAction.RelatedTitleClicked,
+        -> state
     }
 }

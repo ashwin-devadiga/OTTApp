@@ -74,6 +74,18 @@ class TmdbClient(
             authorize()
         }.body()
 
+    suspend fun getMovieRecommendations(id: Int): TmdbPagedResponse =
+        httpClient.get("${config.baseUrl}/movie/$id/recommendations") {
+            authorize()
+            parameter("page", 1)
+        }.body()
+
+    suspend fun getTvRecommendations(id: Int): TmdbPagedResponse =
+        httpClient.get("${config.baseUrl}/tv/$id/recommendations") {
+            authorize()
+            parameter("page", 1)
+        }.body()
+
     private fun io.ktor.client.request.HttpRequestBuilder.authorize() {
         if (config.bearerToken.isNotBlank()) {
             header(HttpHeaders.Authorization, "Bearer ${config.bearerToken}")

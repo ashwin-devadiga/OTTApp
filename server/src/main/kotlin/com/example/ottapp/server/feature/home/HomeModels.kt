@@ -43,6 +43,7 @@ data class TitleDetailDto(
     val numberOfEpisodes: Int? = null,
     val posterUrl: String?,
     val backdropUrl: String?,
+    val related: List<TitleDto> = emptyList(),
 )
 
 @Serializable

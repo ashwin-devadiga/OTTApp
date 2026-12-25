@@ -36,7 +36,7 @@ val dataModule = module {
     }
     factory { TitleMapper() }
     factory { HomePageMapper(titleMapper = get()) }
-    factory { TitleDetailMapper() }
+    factory { TitleDetailMapper(titleMapper = get()) }
     single { OttApiClient(httpClient = get()) }
     single<CatalogRepository> {
         CatalogRepositoryImpl(

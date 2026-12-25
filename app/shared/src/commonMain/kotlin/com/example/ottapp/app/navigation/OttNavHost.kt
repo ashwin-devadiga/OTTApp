@@ -53,6 +53,9 @@ fun OttNavHost() {
                 mediaType = mediaType,
                 titleId = titleId,
                 onBack = { navController.popBackStack() },
+                onOpenTitle = { id, type ->
+                    navController.navigate(AppRoute.detail(type.name, id))
+                },
             )
         }
     }

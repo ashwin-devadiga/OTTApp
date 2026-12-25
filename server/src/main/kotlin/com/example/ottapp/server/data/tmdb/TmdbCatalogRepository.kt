@@ -71,7 +71,8 @@ class TmdbCatalogRepository(
                 MediaTypeDto.MOVIE -> tmdbClient.getMovieDetail(id)
                 else -> tmdbClient.getTvDetail(id)
             }
-            detail.toDetail(baseUrl, normalized)
+            val related = loadRelated(normalized, id, baseUrl)
+            detail.toDetail(baseUrl, normalized, related)
         } catch (error: TmdbException) {
             throw error
         } catch (error: IllegalArgumentException) {
@@ -124,9 +125,29 @@ class TmdbCatalogRepository(
         )
     }
 
+    private suspend fun loadRelated(
+        mediaType: String,
+        id: Int,
+        imageBaseUrl: String,
+    ): List<TitleDto> =
+        try {
+            val response = when (mediaType) {
+                MediaTypeDto.MOVIE -> tmdbClient.getMovieRecommendations(id)
+                else -> tmdbClient.getTvRecommendations(id)
+            }
+            response.results
+                .mapNotNull { item ->
+                    item.toTitle(imageBaseUrl, forceType = mediaType)
+                }
+                .take(RELATED_LIMIT)
+        } catch (_: Exception) {
+            emptyList()
+        }
+
     private fun TmdbTitleDetailResponse.toDetail(
         imageBaseUrl: String,
         mediaType: String,
+        related: List<TitleDto>,
     ): TitleDetailDto {
         val displayName = when (mediaType) {
             MediaTypeDto.MOVIE -> title
@@ -158,6 +179,7 @@ class TmdbCatalogRepository(
             numberOfEpisodes = numberOfEpisodes?.takeIf { mediaType == MediaTypeDto.SERIES },
             posterUrl = posterPath.toAbsoluteUrl(imageBaseUrl, POSTER_SIZE),
             backdropUrl = backdropPath.toAbsoluteUrl(imageBaseUrl, BACKDROP_SIZE),
+            related = related,
         )
     }
 
@@ -184,6 +206,7 @@ class TmdbCatalogRepository(
         const val ERROR_MISSING_KEY = "TMDB_KEY_MISSING"
         const val ERROR_UPSTREAM = "TMDB_UPSTREAM_ERROR"
         const val RAILS_PER_PAGE = 3
+        const val RELATED_LIMIT = 12
         const val RAIL_TRENDING = "trending"
 
         val RAIL_DEFS = listOf(

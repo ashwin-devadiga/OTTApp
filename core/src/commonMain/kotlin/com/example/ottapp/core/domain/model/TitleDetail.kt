@@ -15,4 +15,5 @@ data class TitleDetail(
     val numberOfEpisodes: Int?,
     val posterUrl: String?,
     val backdropUrl: String?,
+    val related: List<Title> = emptyList(),
 )
