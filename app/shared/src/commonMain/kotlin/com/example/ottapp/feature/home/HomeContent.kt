@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,20 +39,23 @@ internal fun HomeContent(
     state: HomeState,
     onAction: (HomeAction) -> Unit,
 ) {
+    val hasCatalog =
+        state.hero != null || state.movies.isNotEmpty() || state.series.isNotEmpty()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(OttColors.Background),
     ) {
         when {
-            state.isLoading && state.hero == null && state.movies.isEmpty() && state.series.isEmpty() -> {
+            state.isLoading && !hasCatalog -> {
                 CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center),
                     color = OttColors.Accent,
                 )
             }
 
-            state.error != null && state.hero == null && state.movies.isEmpty() && state.series.isEmpty() -> {
+            state.error != null && !hasCatalog -> {
                 HomeErrorPanel(
                     error = state.error,
                     onRetry = { onAction(HomeAction.Retry) },
@@ -60,10 +64,16 @@ internal fun HomeContent(
             }
 
             else -> {
-                HomeCatalogOrganism(
-                    state = state,
-                    onAction = onAction,
-                )
+                PullToRefreshBox(
+                    isRefreshing = state.isLoading && hasCatalog,
+                    onRefresh = { onAction(HomeAction.Refresh) },
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    HomeCatalogOrganism(
+                        state = state,
+                        onAction = onAction,
+                    )
+                }
             }
         }
     }
@@ -155,20 +165,33 @@ private fun PreviewHomeContentError() {
 private fun PreviewHomeContentSuccess() {
     MaterialTheme {
         HomeContent(
-            state = HomeState(
-                hero = sampleTitle(1, "Night Drive", MediaType.MOVIE),
-                movies = listOf(
-                    sampleTitle(2, "Coastline", MediaType.MOVIE),
-                    sampleTitle(3, "Red Signal", MediaType.MOVIE),
-                ),
-                series = listOf(
-                    sampleTitle(4, "Harbor", MediaType.SERIES),
-                ),
-            ),
+            state = sampleSuccessState(),
             onAction = {},
         )
     }
 }
+
+@Preview(fontScale = 1.5f, name = "Home success large font")
+@Composable
+private fun PreviewHomeContentSuccessLargeFont() {
+    MaterialTheme {
+        HomeContent(
+            state = sampleSuccessState(),
+            onAction = {},
+        )
+    }
+}
+
+private fun sampleSuccessState() = HomeState(
+    hero = sampleTitle(1, "Night Drive", MediaType.MOVIE),
+    movies = listOf(
+        sampleTitle(2, "Coastline", MediaType.MOVIE),
+        sampleTitle(3, "Red Signal", MediaType.MOVIE),
+    ),
+    series = listOf(
+        sampleTitle(4, "Harbor", MediaType.SERIES),
+    ),
+)
 
 private fun sampleTitle(id: Int, name: String, type: MediaType) = Title(
     id = id,

@@ -3,6 +3,7 @@ package com.example.ottapp.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ottapp.core.domain.Result
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,8 @@ class HomeViewModel(
     private val _effects = Channel<HomeEffect>(Channel.BUFFERED)
     val effects: Flow<HomeEffect> = _effects.receiveAsFlow()
 
+    private var loadJob: Job? = null
+
     init {
         onAction(HomeAction.Load)
     }
@@ -31,9 +34,11 @@ class HomeViewModel(
         when (action) {
             HomeAction.Load,
             HomeAction.Retry,
+            HomeAction.Refresh,
             -> {
                 dispatch(action)
-                viewModelScope.launch {
+                loadJob?.cancel()
+                loadJob = viewModelScope.launch {
                     when (val result = catalogHandler.load()) {
                         is Result.Success -> dispatch(HomeAction.CatalogLoaded(result.value))
                         is Result.Error -> dispatch(HomeAction.LoadFailed(result.error))

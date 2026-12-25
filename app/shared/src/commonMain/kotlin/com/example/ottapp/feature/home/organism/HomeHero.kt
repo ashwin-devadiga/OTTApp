@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -31,10 +32,12 @@ internal fun HomeHero(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val placeholder = ColorPainter(OttColors.MediaPlaceholder)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(OttDimens.HeroHeight)
+            .background(OttColors.MediaPlaceholder)
             .clickable(role = Role.Button, onClick = onClick),
     ) {
         AsyncImage(
@@ -42,6 +45,9 @@ internal fun HomeHero(
             contentDescription = stringResource(Res.string.home_poster_cd, title.name),
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
+            placeholder = placeholder,
+            error = placeholder,
+            fallback = placeholder,
         )
         Box(
             modifier = Modifier

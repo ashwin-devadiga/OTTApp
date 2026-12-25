@@ -27,6 +27,20 @@ Before generating or changing feature code, read:
 
 * [/server](./server/src/main/kotlin) is for the Ktor server application.
 
+### Local catalog API (`:server`)
+
+Home loads from **`GET /v1/home`** on the Ktor `:server` (default `http://127.0.0.1:8080`).
+
+1. Set a TMDB credential (name only — never commit the value):
+   - Env: `TMDB_BEARER_TOKEN` (v4 read token) or `TMDB_API_KEY`
+   - Or copy `server/src/main/resources/application.local.conf.example` → gitignored `application.local.conf`
+2. Run: `./gradlew :server:run`
+3. Check: `GET http://127.0.0.1:8080/health` and `GET http://127.0.0.1:8080/v1/home`
+
+Web UI webpack uses **8081**; the browser still calls the API on **8080** (CORS).
+
+Playback is not in v1. Later: a sample `StreamRepository` can return a fixed HLS/MP4 URL for a detail/player screen.
+
 ### Running the apps
 
 Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
@@ -37,8 +51,8 @@ Use the run configurations provided by the run widget in your IDE's toolbar. You
   - Standard run: `./gradlew :app:desktopApp:run`
 - Server: `./gradlew :server:run`
 - Web app:
-  - Wasm target (faster, modern browsers): `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
-  - JS target (slower, supports older browsers): `./gradlew :app:webApp:jsBrowserDevelopmentRun`
+  - Wasm target (faster, modern browsers): `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun` → open `http://localhost:8081`
+  - JS target (slower, supports older browsers): `./gradlew :app:webApp:jsBrowserDevelopmentRun` → open `http://localhost:8081`
 - iOS app: open the [/app/iosApp](./app/iosApp) directory in Xcode and run it from there.
 
 ### Running tests
