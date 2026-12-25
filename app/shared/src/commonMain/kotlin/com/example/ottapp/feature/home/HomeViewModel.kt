@@ -35,15 +35,16 @@ class HomeViewModel(
             HomeAction.Load,
             HomeAction.Retry,
             HomeAction.Refresh,
-            -> {
-                dispatch(action)
-                loadJob?.cancel()
-                loadJob = viewModelScope.launch {
-                    when (val result = catalogHandler.load()) {
-                        is Result.Success -> dispatch(HomeAction.CatalogLoaded(result.value))
-                        is Result.Error -> dispatch(HomeAction.LoadFailed(result.error))
-                    }
-                }
+            -> loadPage(page = 1, append = false, reduceAction = action)
+
+            HomeAction.LoadNextPage -> {
+                val current = _state.value
+                if (!current.canLoadMore) return
+                loadPage(
+                    page = current.page + 1,
+                    append = true,
+                    reduceAction = action,
+                )
             }
 
             is HomeAction.TitleClicked -> viewModelScope.launch {
@@ -55,9 +56,25 @@ class HomeViewModel(
                 )
             }
 
-            is HomeAction.CatalogLoaded,
+            is HomeAction.PageLoaded,
             is HomeAction.LoadFailed,
             -> dispatch(action)
+        }
+    }
+
+    private fun loadPage(page: Int, append: Boolean, reduceAction: HomeAction) {
+        dispatch(reduceAction)
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            when (val result = catalogHandler.load(page)) {
+                is Result.Success -> dispatch(
+                    HomeAction.PageLoaded(
+                        page = result.value,
+                        append = append,
+                    ),
+                )
+                is Result.Error -> dispatch(HomeAction.LoadFailed(result.error))
+            }
         }
     }
 

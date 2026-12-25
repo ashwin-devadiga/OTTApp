@@ -15,6 +15,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -22,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.example.ottapp.core.domain.AppError
 import com.example.ottapp.core.domain.model.MediaType
+import com.example.ottapp.core.domain.model.Rail
 import com.example.ottapp.core.domain.model.Title
 import com.example.ottapp.designsystem.token.OttColors
 import com.example.ottapp.designsystem.token.OttDimens
@@ -30,17 +35,16 @@ import com.example.ottapp.feature.home.organism.HomeHero
 import com.example.ottapp.feature.home.organism.HomeRail
 import org.jetbrains.compose.resources.stringResource
 import ottapp.app.shared.generated.resources.Res
-import ottapp.app.shared.generated.resources.home_rail_movies
-import ottapp.app.shared.generated.resources.home_rail_series
 import ottapp.app.shared.generated.resources.home_tmdb_attribution
+
+private const val LOAD_MORE_THRESHOLD_PX = 240
 
 @Composable
 internal fun HomeContent(
     state: HomeState,
     onAction: (HomeAction) -> Unit,
 ) {
-    val hasCatalog =
-        state.hero != null || state.movies.isNotEmpty() || state.series.isNotEmpty()
+    val hasCatalog = state.hero != null || state.rails.isNotEmpty()
 
     Box(
         modifier = Modifier
@@ -84,10 +88,24 @@ private fun HomeCatalogOrganism(
     state: HomeState,
     onAction: (HomeAction) -> Unit,
 ) {
+    val scrollState = rememberScrollState()
+    val nearEnd by remember {
+        derivedStateOf {
+            val max = scrollState.maxValue
+            max > 0 && scrollState.value >= max - LOAD_MORE_THRESHOLD_PX
+        }
+    }
+
+    LaunchedEffect(nearEnd, state.canLoadMore) {
+        if (nearEnd && state.canLoadMore) {
+            onAction(HomeAction.LoadNextPage)
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(scrollState),
     ) {
         state.hero?.let { hero ->
             HomeHero(
@@ -100,25 +118,28 @@ private fun HomeCatalogOrganism(
 
         Spacer(modifier = Modifier.height(OttDimens.SectionSpacing))
 
-        if (state.movies.isNotEmpty()) {
-            HomeRail(
-                title = stringResource(Res.string.home_rail_movies),
-                titles = state.movies,
-                onTitleClick = { title ->
-                    onAction(HomeAction.TitleClicked(title.id, title.mediaType))
-                },
-            )
-            Spacer(modifier = Modifier.height(OttDimens.SectionSpacing))
+        state.rails.forEach { rail ->
+            if (rail.items.isNotEmpty()) {
+                HomeRail(
+                    title = rail.title,
+                    titles = rail.items,
+                    onTitleClick = { title ->
+                        onAction(HomeAction.TitleClicked(title.id, title.mediaType))
+                    },
+                )
+                Spacer(modifier = Modifier.height(OttDimens.SectionSpacing))
+            }
         }
 
-        if (state.series.isNotEmpty()) {
-            HomeRail(
-                title = stringResource(Res.string.home_rail_series),
-                titles = state.series,
-                onTitleClick = { title ->
-                    onAction(HomeAction.TitleClicked(title.id, title.mediaType))
-                },
-            )
+        if (state.isLoadingMore) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(OttDimens.SectionSpacing),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(color = OttColors.Accent)
+            }
         }
 
         Text(
@@ -184,13 +205,23 @@ private fun PreviewHomeContentSuccessLargeFont() {
 
 private fun sampleSuccessState() = HomeState(
     hero = sampleTitle(1, "Night Drive", MediaType.MOVIE),
-    movies = listOf(
-        sampleTitle(2, "Coastline", MediaType.MOVIE),
-        sampleTitle(3, "Red Signal", MediaType.MOVIE),
+    rails = listOf(
+        Rail(
+            id = "popular_movies",
+            title = "Popular movies",
+            items = listOf(
+                sampleTitle(2, "Coastline", MediaType.MOVIE),
+                sampleTitle(3, "Red Signal", MediaType.MOVIE),
+            ),
+        ),
+        Rail(
+            id = "popular_series",
+            title = "Popular series",
+            items = listOf(sampleTitle(4, "Harbor", MediaType.SERIES)),
+        ),
     ),
-    series = listOf(
-        sampleTitle(4, "Harbor", MediaType.SERIES),
-    ),
+    page = 1,
+    totalPages = 3,
 )
 
 private fun sampleTitle(id: Int, name: String, type: MediaType) = Title(

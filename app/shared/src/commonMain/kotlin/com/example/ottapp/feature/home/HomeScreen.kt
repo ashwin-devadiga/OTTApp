@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ottapp.core.domain.model.MediaType
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun HomeScreen(
+    onOpenTitle: (id: Int, mediaType: MediaType) -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -15,8 +17,7 @@ fun HomeScreen(
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                // Detail screen is out of Phase 5 scope — Effect only.
-                is HomeEffect.OpenTitle -> Unit
+                is HomeEffect.OpenTitle -> onOpenTitle(effect.id, effect.mediaType)
             }
         }
     }

@@ -7,18 +7,37 @@ class HomeReducer : Reducer<HomeState, HomeAction> {
         HomeAction.Load,
         HomeAction.Retry,
         HomeAction.Refresh,
-        -> state.copy(isLoading = true, error = null)
+        -> state.copy(isLoading = true, isLoadingMore = false, error = null)
 
-        is HomeAction.CatalogLoaded -> state.copy(
-            isLoading = false,
-            error = null,
-            hero = action.catalog.hero,
-            movies = action.catalog.movies,
-            series = action.catalog.series,
-        )
+        HomeAction.LoadNextPage -> state.copy(isLoadingMore = true, error = null)
+
+        is HomeAction.PageLoaded -> {
+            val page = action.page
+            if (action.append) {
+                state.copy(
+                    isLoading = false,
+                    isLoadingMore = false,
+                    error = null,
+                    rails = state.rails + page.rails,
+                    page = page.page,
+                    totalPages = page.totalPages,
+                )
+            } else {
+                state.copy(
+                    isLoading = false,
+                    isLoadingMore = false,
+                    error = null,
+                    hero = page.hero,
+                    rails = page.rails,
+                    page = page.page,
+                    totalPages = page.totalPages,
+                )
+            }
+        }
 
         is HomeAction.LoadFailed -> state.copy(
             isLoading = false,
+            isLoadingMore = false,
             error = action.error,
         )
 

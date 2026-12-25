@@ -10,7 +10,7 @@ val homePresentationModule = module {
     factory { HomeReducer() }
     factory {
         HomeCatalogHandler(
-            getHomeCatalogUseCase = get(),
+            getHomePageUseCase = get(),
             ioDispatcher = get<CoroutineDispatcher>(named(DispatcherNames.IO)),
         )
     }
