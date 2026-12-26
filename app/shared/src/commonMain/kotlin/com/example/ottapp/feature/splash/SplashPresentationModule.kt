@@ -5,5 +5,10 @@ import org.koin.dsl.module
 
 val splashPresentationModule = module {
     factory { SplashReducer() }
-    viewModel { SplashViewModel(reducer = get()) }
+    viewModel {
+        SplashViewModel(
+            reducer = get(),
+            getSessionUseCase = get(),
+        )
+    }
 }

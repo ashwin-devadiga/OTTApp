@@ -10,6 +10,7 @@ import androidx.savedstate.read
 import com.example.ottapp.core.domain.model.MediaType
 import com.example.ottapp.feature.detail.DetailScreen
 import com.example.ottapp.feature.home.HomeScreen
+import com.example.ottapp.feature.login.LoginScreen
 import com.example.ottapp.feature.splash.SplashScreen
 
 @Composable
@@ -24,6 +25,20 @@ fun OttNavHost() {
                 onNavigateHome = {
                     navController.navigate(AppRoute.HOME) {
                         popUpTo(AppRoute.SPLASH) { inclusive = true }
+                    }
+                },
+                onNavigateLogin = {
+                    navController.navigate(AppRoute.LOGIN) {
+                        popUpTo(AppRoute.SPLASH) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable(AppRoute.LOGIN) {
+            LoginScreen(
+                onNavigateHome = {
+                    navController.navigate(AppRoute.HOME) {
+                        popUpTo(AppRoute.LOGIN) { inclusive = true }
                     }
                 },
             )

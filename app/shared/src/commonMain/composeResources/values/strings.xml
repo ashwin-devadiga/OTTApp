@@ -26,4 +26,22 @@
     <string name="detail_related_title">More like this</string>
     <string name="detail_backdrop_cd">Backdrop for %1$s</string>
     <string name="detail_poster_cd">Poster for %1$s</string>
+
+    <string name="login_title">Welcome</string>
+    <string name="login_subtitle_sign_in">Sign in to continue watching</string>
+    <string name="login_subtitle_register">Create an account to get started</string>
+    <string name="login_display_name_label">Display name</string>
+    <string name="login_email_label">Email</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_confirm_password_label">Confirm password</string>
+    <string name="login_sign_in_cta">Sign in</string>
+    <string name="login_register_cta">Create account</string>
+    <string name="login_switch_to_register">Need an account? Register</string>
+    <string name="login_switch_to_sign_in">Already have an account? Sign in</string>
+    <string name="login_error_required">Fill in all required fields.</string>
+    <string name="login_error_password_mismatch">Passwords do not match.</string>
+    <string name="login_error_password_too_short">Password must be at least 8 characters.</string>
+    <string name="login_error_network">Could not reach the server. Check that it is running.</string>
+    <string name="login_error_unauthorized">Email or password is incorrect.</string>
+    <string name="login_error_generic">Something went wrong. Try again.</string>
 </resources>

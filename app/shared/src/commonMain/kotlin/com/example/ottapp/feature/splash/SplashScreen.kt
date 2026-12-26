@@ -46,6 +46,7 @@ import ottapp.app.shared.generated.resources.splash_tagline
 @Composable
 fun SplashScreen(
     onNavigateHome: () -> Unit,
+    onNavigateLogin: () -> Unit,
     viewModel: SplashViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -54,6 +55,7 @@ fun SplashScreen(
         viewModel.effects.collect { effect ->
             when (effect) {
                 SplashEffect.NavigateToHome -> onNavigateHome()
+                SplashEffect.NavigateToLogin -> onNavigateLogin()
             }
         }
     }
