@@ -15,15 +15,15 @@ import androidx.savedstate.read
 import com.example.ottapp.core.domain.model.MediaType
 import com.example.ottapp.designsystem.token.OttColors
 import com.example.ottapp.feature.detail.DetailScreen
+import com.example.ottapp.feature.downloads.DownloadsScreen
 import com.example.ottapp.feature.home.HomeScreen
 import com.example.ottapp.feature.login.LoginScreen
 import com.example.ottapp.feature.shell.TabPlaceholderScreen
 import com.example.ottapp.feature.splash.SplashScreen
+import com.example.ottapp.feature.watchlist.WatchlistScreen
 import org.jetbrains.compose.resources.stringResource
 import ottapp.app.shared.generated.resources.Res
-import ottapp.app.shared.generated.resources.nav_downloads
 import ottapp.app.shared.generated.resources.nav_profile
-import ottapp.app.shared.generated.resources.nav_watchlist
 
 @Composable
 fun OttNavHost() {
@@ -89,10 +89,10 @@ fun OttNavHost() {
                 )
             }
             composable(AppRoute.DOWNLOADS) {
-                TabPlaceholderScreen(title = stringResource(Res.string.nav_downloads))
+                DownloadsScreen()
             }
             composable(AppRoute.WATCHLIST) {
-                TabPlaceholderScreen(title = stringResource(Res.string.nav_watchlist))
+                WatchlistScreen()
             }
             composable(AppRoute.PROFILE) {
                 TabPlaceholderScreen(title = stringResource(Res.string.nav_profile))

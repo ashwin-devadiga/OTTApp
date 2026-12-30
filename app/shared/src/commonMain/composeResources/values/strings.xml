@@ -49,4 +49,9 @@
     <string name="nav_downloads">Downloads</string>
     <string name="nav_watchlist">Watchlist</string>
     <string name="nav_profile">Profile</string>
+
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_empty">No downloads yet. Titles you save offline will show up here.</string>
+    <string name="watchlist_title">Watchlist</string>
+    <string name="watchlist_empty">Your watchlist is empty. Save titles to find them later.</string>
 </resources>
