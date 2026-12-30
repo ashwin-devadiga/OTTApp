@@ -2,6 +2,7 @@ package com.example.ottapp.feature.splash
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.ottapp.core.domain.GetSessionUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 
 class SplashViewModel(
     private val reducer: SplashReducer,
+    private val getSessionUseCase: GetSessionUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SplashState())
@@ -32,7 +34,12 @@ class SplashViewModel(
             SplashAction.Started -> viewModelScope.launch {
                 delay(SPLASH_DELAY_MS)
                 onAction(SplashAction.Completed)
-                _effects.send(SplashEffect.NavigateToHome)
+                val hasSession = getSessionUseCase()?.token?.isNotBlank() == true
+                if (hasSession) {
+                    _effects.send(SplashEffect.NavigateToHome)
+                } else {
+                    _effects.send(SplashEffect.NavigateToLogin)
+                }
             }
             SplashAction.Completed -> Unit
         }
