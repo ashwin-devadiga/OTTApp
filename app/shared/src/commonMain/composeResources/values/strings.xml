@@ -54,4 +54,11 @@
     <string name="downloads_empty">No downloads yet. Titles you save offline will show up here.</string>
     <string name="watchlist_title">Watchlist</string>
     <string name="watchlist_empty">Your watchlist is empty. Save titles to find them later.</string>
+
+    <string name="profile_title">Profile</string>
+    <string name="profile_name_label">Display name</string>
+    <string name="profile_email_label">Email</string>
+    <string name="profile_logout_cta">Log out</string>
+    <string name="profile_login_cta">Sign in</string>
+    <string name="profile_logged_out_body">Sign in to see your account details.</string>
 </resources>

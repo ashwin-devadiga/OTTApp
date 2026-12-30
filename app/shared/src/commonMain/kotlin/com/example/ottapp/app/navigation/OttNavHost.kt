@@ -18,12 +18,9 @@ import com.example.ottapp.feature.detail.DetailScreen
 import com.example.ottapp.feature.downloads.DownloadsScreen
 import com.example.ottapp.feature.home.HomeScreen
 import com.example.ottapp.feature.login.LoginScreen
-import com.example.ottapp.feature.shell.TabPlaceholderScreen
+import com.example.ottapp.feature.profile.ProfileScreen
 import com.example.ottapp.feature.splash.SplashScreen
 import com.example.ottapp.feature.watchlist.WatchlistScreen
-import org.jetbrains.compose.resources.stringResource
-import ottapp.app.shared.generated.resources.Res
-import ottapp.app.shared.generated.resources.nav_profile
 
 @Composable
 fun OttNavHost() {
@@ -95,7 +92,15 @@ fun OttNavHost() {
                 WatchlistScreen()
             }
             composable(AppRoute.PROFILE) {
-                TabPlaceholderScreen(title = stringResource(Res.string.nav_profile))
+                ProfileScreen(
+                    onNavigateLogin = {
+                        navController.navigate(AppRoute.LOGIN) {
+                            popUpTo(navController.graph.id) {
+                                inclusive = true
+                            }
+                        }
+                    },
+                )
             }
             composable(
                 route = AppRoute.DETAIL,
