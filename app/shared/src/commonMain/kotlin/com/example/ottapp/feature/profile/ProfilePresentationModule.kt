@@ -1,6 +1,9 @@
 package com.example.ottapp.feature.profile
 
+import com.example.ottapp.core.common.di.DispatcherNames
+import kotlinx.coroutines.CoroutineDispatcher
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val profilePresentationModule = module {
@@ -8,7 +11,8 @@ val profilePresentationModule = module {
     factory {
         ProfileHandler(
             getSessionUseCase = get(),
-            clearSessionUseCase = get(),
+            logoutUseCase = get(),
+            ioDispatcher = get<CoroutineDispatcher>(named(DispatcherNames.IO)),
         )
     }
     viewModel {

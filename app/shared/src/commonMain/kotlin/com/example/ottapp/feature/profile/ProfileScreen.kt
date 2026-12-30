@@ -23,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ottapp.designsystem.token.OttColors
 import com.example.ottapp.designsystem.token.OttDimens
@@ -51,8 +53,7 @@ fun ProfileScreen(
         }
     }
 
-    // Reload when returning from login while this tab is still alive.
-    LaunchedEffect(Unit) {
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.onAction(ProfileAction.Load)
     }
 

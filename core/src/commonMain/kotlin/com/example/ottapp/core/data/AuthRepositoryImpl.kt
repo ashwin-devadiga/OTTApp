@@ -48,4 +48,13 @@ class AuthRepositoryImpl(
     override fun clearSession() {
         sessionStore.clear()
     }
+
+    override suspend fun logout(): Result<Unit> {
+        val token = sessionStore.read()?.token
+        if (token != null) {
+            ottApiClient.logout(token)
+        }
+        sessionStore.clear()
+        return Result.Success(Unit)
+    }
 }

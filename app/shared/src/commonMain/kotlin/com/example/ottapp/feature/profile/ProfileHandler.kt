@@ -1,11 +1,15 @@
 package com.example.ottapp.feature.profile
 
-import com.example.ottapp.core.domain.ClearSessionUseCase
 import com.example.ottapp.core.domain.GetSessionUseCase
+import com.example.ottapp.core.domain.LogoutUseCase
+import com.example.ottapp.core.domain.Result
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 
 class ProfileHandler(
     private val getSessionUseCase: GetSessionUseCase,
-    private val clearSessionUseCase: ClearSessionUseCase,
+    private val logoutUseCase: LogoutUseCase,
+    private val ioDispatcher: CoroutineDispatcher,
 ) {
     fun loadSession(): ProfileAction.SessionLoaded {
         val session = getSessionUseCase()
@@ -24,7 +28,7 @@ class ProfileHandler(
         }
     }
 
-    fun logout() {
-        clearSessionUseCase()
+    suspend fun logout(): Result<Unit> = withContext(ioDispatcher) {
+        logoutUseCase()
     }
 }
