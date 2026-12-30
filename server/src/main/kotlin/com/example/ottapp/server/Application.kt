@@ -2,6 +2,7 @@ package com.example.ottapp.server
 
 import com.example.ottapp.server.data.tmdb.loadTmdbConfig
 import com.example.ottapp.server.di.serverModule
+import com.example.ottapp.server.feature.auth.authRoute
 import com.example.ottapp.server.feature.home.ApiErrorResponse
 import com.example.ottapp.server.feature.home.homeRoute
 import io.ktor.http.HttpHeaders
@@ -43,6 +44,7 @@ fun Application.module() {
     }
     install(CORS) {
         allowMethod(HttpMethod.Get)
+        allowMethod(HttpMethod.Post)
         allowMethod(HttpMethod.Options)
         allowHeader(HttpHeaders.ContentType)
         allowHeader(HttpHeaders.Authorization)
@@ -66,5 +68,6 @@ fun Application.module() {
             call.respondText("OK")
         }
         homeRoute()
+        authRoute()
     }
 }

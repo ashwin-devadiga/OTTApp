@@ -1,4 +1,7 @@
 @baseUrl = http://127.0.0.1:8080
+@email = ashwin@example.com
+@password = password123
+@token =
 
 
 ### Health
@@ -15,3 +18,104 @@ GET {{baseUrl}}/v1/titles/MOVIE/550
 
 ### Title detail (series)
 GET {{baseUrl}}/v1/titles/SERIES/1396
+
+### Register (success) — saves token for Me
+POST {{baseUrl}}/v1/auth/register
+Content-Type: application/json
+
+{
+  "displayName": "Ashwin",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {%
+client.test("register returns 201 with token", function() {
+  client.assert(response.status === 201, "Expected 201 Created");
+  client.assert(response.body.token, "Expected token");
+  client.global.set("token", response.body.token);
+});
+%}
+
+### Register (duplicate email → 409)
+POST {{baseUrl}}/v1/auth/register
+Content-Type: application/json
+
+{
+  "displayName": "Ashwin",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Register (invalid email → 400)
+POST {{baseUrl}}/v1/auth/register
+Content-Type: application/json
+
+{
+  "displayName": "Ashwin",
+  "email": "not-an-email",
+  "password": "{{password}}"
+}
+
+### Register (short password → 400)
+POST {{baseUrl}}/v1/auth/register
+Content-Type: application/json
+
+{
+  "displayName": "Ashwin",
+  "email": "shortpass@example.com",
+  "password": "short"
+}
+
+### Login (success) — refreshes token for Me
+POST {{baseUrl}}/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {%
+client.test("login returns 200 with token", function() {
+  client.assert(response.status === 200, "Expected 200 OK");
+  client.assert(response.body.token, "Expected token");
+  client.global.set("token", response.body.token);
+});
+%}
+
+### Login (wrong password → 401)
+POST {{baseUrl}}/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "wrong-password"
+}
+
+### Login (unknown email → 401)
+POST {{baseUrl}}/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "missing@example.com",
+  "password": "{{password}}"
+}
+
+### Me (with token from register/login)
+GET {{baseUrl}}/v1/auth/me
+Authorization: Bearer {{token}}
+
+> {%
+client.test("me returns profile", function() {
+  client.assert(response.status === 200, "Expected 200 OK");
+  client.assert(response.body.email === "ashwin@example.com", "Expected email");
+});
+%}
+
+### Me (missing token → 401)
+GET {{baseUrl}}/v1/auth/me
+
+### Me (invalid token → 401)
+GET {{baseUrl}}/v1/auth/me
+Authorization: Bearer not-a-real-token

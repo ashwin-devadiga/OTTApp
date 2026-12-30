@@ -1,8 +1,13 @@
 package com.example.ottapp.server.di
 
+import com.example.ottapp.server.data.auth.AuthDatabase
+import com.example.ottapp.server.data.auth.AuthRepository
 import com.example.ottapp.server.data.tmdb.TmdbCatalogRepository
 import com.example.ottapp.server.data.tmdb.TmdbClient
 import com.example.ottapp.server.data.tmdb.TmdbConfig
+import com.example.ottapp.server.feature.auth.GetMeUseCase
+import com.example.ottapp.server.feature.auth.LoginUseCase
+import com.example.ottapp.server.feature.auth.RegisterUseCase
 import com.example.ottapp.server.feature.home.GetHomeCatalogUseCase
 import com.example.ottapp.server.feature.home.GetTitleDetailUseCase
 import io.ktor.client.HttpClient
@@ -30,4 +35,10 @@ fun serverModule(tmdbConfig: TmdbConfig) = module {
     single { TmdbCatalogRepository(tmdbClient = get(), config = get()) }
     factory { GetHomeCatalogUseCase(catalogRepository = get()) }
     factory { GetTitleDetailUseCase(catalogRepository = get()) }
+
+    single { AuthDatabase() }
+    single { AuthRepository(database = get()) }
+    factory { RegisterUseCase(authRepository = get()) }
+    factory { LoginUseCase(authRepository = get()) }
+    factory { GetMeUseCase(authRepository = get()) }
 }
