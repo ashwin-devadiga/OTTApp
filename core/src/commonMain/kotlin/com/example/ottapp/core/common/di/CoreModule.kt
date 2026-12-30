@@ -1,5 +1,6 @@
 package com.example.ottapp.core.common.di
 
+import com.example.ottapp.core.domain.ClearSessionUseCase
 import com.example.ottapp.core.domain.GetHomePageUseCase
 import com.example.ottapp.core.domain.GetSessionUseCase
 import com.example.ottapp.core.domain.GetTitleDetailUseCase
@@ -19,4 +20,5 @@ val coreModule = module {
     factory { RegisterUseCase(authRepository = get()) }
     factory { LoginUseCase(authRepository = get()) }
     factory { GetSessionUseCase(authRepository = get()) }
+    factory { ClearSessionUseCase(authRepository = get()) }
 }
