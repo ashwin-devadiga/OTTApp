@@ -1,9 +1,12 @@
 package com.example.ottapp.core.data
 
+import com.example.ottapp.core.data.mapper.AuthSessionMapper
 import com.example.ottapp.core.data.mapper.HomePageMapper
 import com.example.ottapp.core.data.mapper.TitleDetailMapper
 import com.example.ottapp.core.data.mapper.TitleMapper
+import com.example.ottapp.core.domain.AuthRepository
 import com.example.ottapp.core.domain.CatalogRepository
+import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -34,15 +37,25 @@ val dataModule = module {
             }
         }
     }
+    single<Settings> { Settings() }
+    single { SessionSettingsStore(settings = get()) }
     factory { TitleMapper() }
     factory { HomePageMapper(titleMapper = get()) }
     factory { TitleDetailMapper(titleMapper = get()) }
+    factory { AuthSessionMapper() }
     single { OttApiClient(httpClient = get()) }
     single<CatalogRepository> {
         CatalogRepositoryImpl(
             ottApiClient = get(),
             homePageMapper = get(),
             titleDetailMapper = get(),
+        )
+    }
+    single<AuthRepository> {
+        AuthRepositoryImpl(
+            ottApiClient = get(),
+            sessionStore = get(),
+            authSessionMapper = get(),
         )
     }
 }

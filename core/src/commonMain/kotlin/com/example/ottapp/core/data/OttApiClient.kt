@@ -1,7 +1,11 @@
 package com.example.ottapp.core.data
 
 import com.example.ottapp.core.data.dto.ApiErrorDto
+import com.example.ottapp.core.data.dto.AuthResponseDto
+import com.example.ottapp.core.data.dto.AuthUserDto
 import com.example.ottapp.core.data.dto.HomeResponseDto
+import com.example.ottapp.core.data.dto.LoginRequestDto
+import com.example.ottapp.core.data.dto.RegisterRequestDto
 import com.example.ottapp.core.data.dto.TitleDetailDto
 import com.example.ottapp.core.domain.AppError
 import com.example.ottapp.core.domain.Result
@@ -12,9 +16,14 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import kotlinx.serialization.json.Json
 
 class OttApiClient(
@@ -46,14 +55,62 @@ class OttApiClient(
         }
     }
 
+    suspend fun register(
+        displayName: String,
+        email: String,
+        password: String,
+    ): Result<AuthResponseDto> =
+        request {
+            httpClient.post("$baseUrl$AUTH_REGISTER_PATH") {
+                accept(ContentType.Application.Json)
+                contentType(ContentType.Application.Json)
+                setBody(
+                    RegisterRequestDto(
+                        displayName = displayName,
+                        email = email,
+                        password = password,
+                    ),
+                )
+            }
+        }
+
+    suspend fun login(
+        email: String,
+        password: String,
+    ): Result<AuthResponseDto> =
+        request {
+            httpClient.post("$baseUrl$AUTH_LOGIN_PATH") {
+                accept(ContentType.Application.Json)
+                contentType(ContentType.Application.Json)
+                setBody(
+                    LoginRequestDto(
+                        email = email,
+                        password = password,
+                    ),
+                )
+            }
+        }
+
+    suspend fun me(token: String): Result<AuthUserDto> =
+        request {
+            httpClient.get("$baseUrl$AUTH_ME_PATH") {
+                accept(ContentType.Application.Json)
+                header(HttpHeaders.Authorization, "Bearer $token")
+            }
+        }
+
     private suspend inline fun <reified T> request(
         crossinline call: suspend () -> io.ktor.client.statement.HttpResponse,
     ): Result<T> =
         try {
             val response = call()
             when (response.status) {
-                HttpStatusCode.OK -> Result.Success(response.body())
-                HttpStatusCode.BadRequest -> {
+                HttpStatusCode.OK,
+                HttpStatusCode.Created,
+                -> Result.Success(response.body())
+                HttpStatusCode.BadRequest,
+                HttpStatusCode.Conflict,
+                -> {
                     val raw = runCatching { response.body<String>() }.getOrDefault("")
                     val error = runCatching { json.decodeFromString<ApiErrorDto>(raw) }.getOrNull()
                     Result.Error(
@@ -63,6 +120,7 @@ class OttApiClient(
                         ),
                     )
                 }
+                HttpStatusCode.Unauthorized -> Result.Error(AppError.Unauthorized)
                 HttpStatusCode.BadGateway,
                 HttpStatusCode.InternalServerError,
                 -> {
@@ -88,5 +146,8 @@ class OttApiClient(
     private companion object {
         const val HOME_PATH = "/v1/home"
         const val TITLES_PATH = "/v1/titles"
+        const val AUTH_REGISTER_PATH = "/v1/auth/register"
+        const val AUTH_LOGIN_PATH = "/v1/auth/login"
+        const val AUTH_ME_PATH = "/v1/auth/me"
     }
 }

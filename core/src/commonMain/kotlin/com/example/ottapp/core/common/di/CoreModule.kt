@@ -1,7 +1,10 @@
 package com.example.ottapp.core.common.di
 
 import com.example.ottapp.core.domain.GetHomePageUseCase
+import com.example.ottapp.core.domain.GetSessionUseCase
 import com.example.ottapp.core.domain.GetTitleDetailUseCase
+import com.example.ottapp.core.domain.LoginUseCase
+import com.example.ottapp.core.domain.RegisterUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -13,4 +16,7 @@ val coreModule = module {
 
     factory { GetHomePageUseCase(catalogRepository = get()) }
     factory { GetTitleDetailUseCase(catalogRepository = get()) }
+    factory { RegisterUseCase(authRepository = get()) }
+    factory { LoginUseCase(authRepository = get()) }
+    factory { GetSessionUseCase(authRepository = get()) }
 }
