@@ -44,4 +44,9 @@
     <string name="login_error_network">Could not reach the server. Check that it is running.</string>
     <string name="login_error_unauthorized">Email or password is incorrect.</string>
     <string name="login_error_generic">Something went wrong. Try again.</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_downloads">Downloads</string>
+    <string name="nav_watchlist">Watchlist</string>
+    <string name="nav_profile">Profile</string>
 </resources>
