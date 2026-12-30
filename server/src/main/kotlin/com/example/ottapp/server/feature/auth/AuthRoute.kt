@@ -15,6 +15,7 @@ fun Route.authRoute() {
     val registerUseCase: RegisterUseCase by inject()
     val loginUseCase: LoginUseCase by inject()
     val getMeUseCase: GetMeUseCase by inject()
+    val logoutUseCase: LogoutUseCase by inject()
 
     route("/v1/auth") {
         post("/register") {
@@ -61,6 +62,12 @@ fun Route.authRoute() {
                     message = ApiErrorResponse(code = error.code, message = error.message),
                 )
             }
+        }
+
+        post("/logout") {
+            val authorization = call.request.headers[HttpHeaders.Authorization]
+            logoutUseCase(authorization)
+            call.respond(HttpStatusCode.NoContent)
         }
     }
 }

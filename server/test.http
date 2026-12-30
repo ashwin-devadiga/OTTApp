@@ -119,3 +119,14 @@ GET {{baseUrl}}/v1/auth/me
 ### Me (invalid token → 401)
 GET {{baseUrl}}/v1/auth/me
 Authorization: Bearer not-a-real-token
+
+### Logout (with token → 204)
+POST {{baseUrl}}/v1/auth/logout
+Authorization: Bearer {{token}}
+
+### Logout (missing token → 204 idempotent)
+POST {{baseUrl}}/v1/auth/logout
+
+### Me after logout (should be 401)
+GET {{baseUrl}}/v1/auth/me
+Authorization: Bearer {{token}}
