@@ -99,6 +99,27 @@ class OttApiClient(
             }
         }
 
+    suspend fun logout(token: String): Result<Unit> =
+        try {
+            val response = httpClient.post("$baseUrl$AUTH_LOGOUT_PATH") {
+                accept(ContentType.Application.Json)
+                header(HttpHeaders.Authorization, "Bearer $token")
+            }
+            when (response.status) {
+                HttpStatusCode.NoContent,
+                HttpStatusCode.OK,
+                -> Result.Success(Unit)
+                HttpStatusCode.Unauthorized -> Result.Error(AppError.Unauthorized)
+                else -> Result.Error(AppError.Unknown("Unexpected status ${response.status.value}"))
+            }
+        } catch (_: ClientRequestException) {
+            Result.Error(AppError.Network)
+        } catch (_: ServerResponseException) {
+            Result.Error(AppError.Network)
+        } catch (_: Throwable) {
+            Result.Error(AppError.Network)
+        }
+
     private suspend inline fun <reified T> request(
         crossinline call: suspend () -> io.ktor.client.statement.HttpResponse,
     ): Result<T> =
@@ -149,5 +170,6 @@ class OttApiClient(
         const val AUTH_REGISTER_PATH = "/v1/auth/register"
         const val AUTH_LOGIN_PATH = "/v1/auth/login"
         const val AUTH_ME_PATH = "/v1/auth/me"
+        const val AUTH_LOGOUT_PATH = "/v1/auth/logout"
     }
 }

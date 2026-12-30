@@ -17,4 +17,6 @@ interface AuthRepository {
     fun getSession(): UserSession?
 
     fun clearSession()
+
+    suspend fun logout(): Result<Unit>
 }

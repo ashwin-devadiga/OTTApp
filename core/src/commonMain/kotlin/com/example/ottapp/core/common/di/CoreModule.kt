@@ -5,6 +5,7 @@ import com.example.ottapp.core.domain.GetHomePageUseCase
 import com.example.ottapp.core.domain.GetSessionUseCase
 import com.example.ottapp.core.domain.GetTitleDetailUseCase
 import com.example.ottapp.core.domain.LoginUseCase
+import com.example.ottapp.core.domain.LogoutUseCase
 import com.example.ottapp.core.domain.RegisterUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import org.koin.core.qualifier.named
@@ -21,4 +22,5 @@ val coreModule = module {
     factory { LoginUseCase(authRepository = get()) }
     factory { GetSessionUseCase(authRepository = get()) }
     factory { ClearSessionUseCase(authRepository = get()) }
+    factory { LogoutUseCase(authRepository = get()) }
 }
