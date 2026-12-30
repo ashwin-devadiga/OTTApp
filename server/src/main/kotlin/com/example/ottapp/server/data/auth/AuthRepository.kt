@@ -113,7 +113,19 @@ class AuthRepository(
             }
         }
 
+    fun deleteSession(token: String) {
+        database.connection().use { connection ->
+            connection.prepareStatement(
+                "DELETE FROM sessions WHERE token = ?",
+            ).use { statement ->
+                statement.setString(1, token)
+                statement.executeUpdate()
+            }
+        }
+    }
+
     private companion object {
         const val SESSION_TTL_MS = 30L * 24L * 60L * 60L * 1_000L
     }
 }
+
